@@ -31,3 +31,4 @@ local function Update(deltaTime)
     -- print(localDirection)
 end
 runService.Heartbeat:Connect(Update)
+-- 물리연산 마무리 후, 매 프레임마다 Update를 실행

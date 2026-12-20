@@ -60,7 +60,8 @@ local function AnimationsChange()
             if (Name == "FrontWalk" 
                 or Name == "BackWalk"
                 or Name == "LeftWalk"
-                or Name == "RightWalk")
+                or Name == "RightWalk"
+                or Name == "FrontRun")
                 and track.IsPlaying then
                     track:Stop(fadeTime)
 
@@ -74,6 +75,10 @@ local function AnimationsChange()
 
     if loadedAnimations["Idle"].IsPlaying then
         loadedAnimations["Idle"]:Stop(fadeTime)
+    end
+
+    if character:GetAttribute("IsSprinting") == true then
+        UpdateAnimationWeight(loadedAnimations["FrontRun"], 1)
     end
 
     -- 각 방향별 가중치를 정규화하기 위한 계산식
@@ -95,3 +100,4 @@ local function MovementDirectionChanged(movementInput)
     AnimationsChange()
 end
 movementInputChangedEvent.Event:Connect(MovementDirectionChanged)
+character:GetAttributeChangedSignal("IsSprinting"):Connect(AnimationsChange)

@@ -49,14 +49,21 @@ local function InputBegan(input, gameProcessed)
 end
 userInputService.InputBegan:Connect(InputBegan)
 
+local function InputEnded(input, gameProcessed)
+    if gameProcessed == true then return end
+
+    if input.UserInputType == Enum.UserInputType.Keyboard then
+        if input.KeyCode == Enum.KeyCode.W then
+            SetSprinting(false)
+        end
+    end
+end
+userInputService.InputEnded:Connect(InputEnded)
+
 local function ReadMovementInput(movementInput)
     if currentMovementInput ~= movementInput then
         currentMovementInput = movementInput
         movementInputChangedEvent:Fire(currentMovementInput)
-    end
-    
-    if currentMovementInput.Magnitude <= 0.01 then
-        SetSprinting(false)
     end
 end
 

@@ -11,7 +11,7 @@ local walkSpeed = 13
 local sprintSpeed = 55
 local doubleTapTime = 0.25
 local lastWInputTime = -math.huge
-local isSprinting = false
+character:SetAttribute("IsSprinting", false)
 
 local currentMovementInput = Vector3.zero
 
@@ -20,9 +20,9 @@ humanoid.JumpPower = jumpPower
 humanoid.UseJumpPower = true
 
 local function SetSprinting(enabled)
-    if enabled == isSprinting then return end
+    if enabled == character:GetAttribute("IsSprinting") then return end
 
-    isSprinting = enabled
+    character:SetAttribute("IsSprinting", enabled)
     if enabled == true then
         humanoid.WalkSpeed = sprintSpeed
     else
@@ -42,7 +42,6 @@ local function InputBegan(input, gameProcessed)
                 SetSprinting(true)
                 lastWInputTime = -math.huge
             else
-                SetSprinting(false)
                 lastWInputTime = currentTime
             end
         end
@@ -66,8 +65,6 @@ local function Update(deltaTime)
     local localDirection = rootPart.CFrame:VectorToObjectSpace(moveDirection)
     
     ReadMovementInput(localDirection)
-
-    -- print(localDirection)
 end
 runService.Heartbeat:Connect(Update)
 -- 물리연산 마무리 후, 매 프레임마다 Update를 실행

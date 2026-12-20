@@ -79,6 +79,7 @@ local function AnimationsChange()
 
     if character:GetAttribute("IsSprinting") == true then
         UpdateAnimationWeight(loadedAnimations["FrontRun"], 1)
+        return
     end
 
     -- 각 방향별 가중치를 정규화하기 위한 계산식

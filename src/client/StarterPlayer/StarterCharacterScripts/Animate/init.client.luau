@@ -5,6 +5,7 @@ local animator = humanoid:WaitForChild("Animator")
 local movementInputChangedEvent = script.Parent.PlayerMoveController.Events.MovementInputChanged
 
 local currentMovementDirection = Vector3.zero
+local lastMoveDir = nil
 local loadedAnimations = {}
 -- 애니메이션 전환에 걸리는 시간 값
 local fadeTime = 0.15
@@ -20,7 +21,12 @@ local function LoadAnimations()
         if v:IsA("Animation") then
             loadedAnimations[v.Name] = animator:LoadAnimation(v)
 
-            if v.Name == "Jump" or v.Name == "Landing" then
+            if v.Name == "Jump" 
+            or v.Name == "Landing" 
+            or v.Name == "FrontWalkEnd" 
+            or v.Name == "BackWalkEnd" 
+            or v.Name == "LeftWalkEnd" 
+            or v.Name == "RightWalkEnd" then
                 loadedAnimations[v.Name].Looped = false
             else
                 loadedAnimations[v.Name].Looped = true
@@ -64,10 +70,23 @@ local function AnimationsChange()
                 or Name == "FrontRun")
                 and track.IsPlaying then
                     track:Stop(fadeTime)
-
-            elseif Name == "Idle" and not track.IsPlaying then
-                    track:Play(fadeTime)
             end
+        end
+        if loadedAnimations["FrontWalkEnd"].IsPlaying 
+        or loadedAnimations["BackWalkEnd"].IsPlaying 
+        or loadedAnimations["LeftWalkEnd"].IsPlaying 
+        or loadedAnimations["RightWalkEnd"].IsPlaying then
+            return
+        end
+
+        if lastMoveDir ~= nil then
+            local walkEndTrack = loadedAnimations[lastMoveDir.."End"]
+            UpdateAnimationWeight(walkEndTrack, 1)
+            lastMoveDir = nil
+            walkEndTrack.Stopped:Wait()
+            UpdateAnimationWeight(loadedAnimations["Idle"], 1)
+        else
+            UpdateAnimationWeight(loadedAnimations["Idle"], 1)
         end
 
         return
@@ -79,15 +98,28 @@ local function AnimationsChange()
 
     if character:GetAttribute("IsSprinting") == true then
         UpdateAnimationWeight(loadedAnimations["FrontRun"], 1)
+        lastMoveDir = nil
         return
     end
 
     -- 각 방향별 가중치를 정규화하기 위한 계산식
     local totalWeight = math.abs(x) + math.abs(z)
     local frontWalkWeight = math.max(-z, 0) / totalWeight
-    local backWalkWeight = math.max(z, 0) / totalWeight
-    local leftWalkWeight = math.max(-x, 0) / totalWeight
-    local rightWalkWeight = math.max(x, 0) / totalWeight
+    local backWalkWeight  = math.max(z, 0)  / totalWeight
+    local leftWalkWeight  = math.max(-x, 0) / totalWeight
+    local rightWalkWeight = math.max(x, 0)  / totalWeight
+
+    local maxWeight = math.max(frontWalkWeight, backWalkWeight, leftWalkWeight, rightWalkWeight)
+
+    if maxWeight == leftWalkWeight then
+        lastMoveDir = "LeftWalk"
+    elseif maxWeight == rightWalkWeight then
+        lastMoveDir = "RightWalk"
+    elseif maxWeight == frontWalkWeight then
+        lastMoveDir = "FrontWalk"
+    elseif maxWeight == backWalkWeight then
+        lastMoveDir = "BackWalk"
+    end
 
     UpdateAnimationWeight(loadedAnimations["FrontWalk"], frontWalkWeight)
     UpdateAnimationWeight(loadedAnimations["BackWalk"], backWalkWeight)

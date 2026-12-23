@@ -6,7 +6,7 @@ local humanoid = character:WaitForChild("Humanoid")
 local rootPart = character:WaitForChild("HumanoidRootPart")
 local movementInputChangedEvent = script.Events.MovementInputChanged
 
-local jumpPower = 55
+local jumpPower = 30
 local walkSpeed = 13
 local sprintSpeed = 55
 local doubleTapTime = 0.25

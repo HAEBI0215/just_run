@@ -5,58 +5,15 @@ local rootPart = character:WaitForChild("HumanoidRootPart")
 local animator = humanoid:WaitForChild("Animator")
 local movementInputChangedEvent = script.Parent.PlayerMoveController.Events.MovementInputChanged
 
+local AnimationManager = require(script.Modules.AnimationManager)
+
 local currentMovementDirection = Vector3.zero
 local lastMoveDir = nil
-local loadedAnimations = {}
+local loadedAnimations = AnimationManager.LoadAnimations(animator, script)
 local fadeTime = 0.15
 -- 애니메이션 전환 시간
 local movementThreshold = 0.01
 -- 정지 상태를 판정하는 이동 방향 임계값
---#endregion
-
---#region 애니메이션 로드
--- Animation을 로드하여 이름을 Key로, AnimationTrack을 Value로 저장
-local function LoadAnimations()
-    if character == nil or humanoid == nil or animator == nil then return end
-
-    -- 스크립트의 모든 하위 인스턴스에서 Animation 탐색
-    for _, v in pairs(script:GetDescendants()) do
-        if v:IsA("Animation") then
-            loadedAnimations[v.Name] = animator:LoadAnimation(v)
-
-            if v.Name == "Jump" 
-            or v.Name == "Landing" 
-            or v.Name == "FrontWalkEnd" 
-            or v.Name == "BackWalkEnd" 
-            or v.Name == "LeftWalkEnd" 
-            or v.Name == "RightWalkEnd" then
-                loadedAnimations[v.Name].Looped = false
-            else
-                loadedAnimations[v.Name].Looped = true
-            end
-
-            loadedAnimations[v.Name].Priority = Enum.AnimationPriority.Movement
-            -- 동일한 우선순위에서 방향별 가중치 블렌딩 허용
-        end
-    end
-end
---#endregion
-LoadAnimations()
-
---#region 가중치 기반 애니메이션 제어
--- 목표 가중치(weight)와 재생 상태에 따라 애니메이션 트랙 제어
--- AdjustWeight = 애니메이션 블랜딩 가중치 조절
-local function UpdateAnimationWeight(track, weight)
-    if weight > 0 and track.IsPlaying then
-        track:AdjustWeight(weight, fadeTime)
-
-    elseif weight > 0 and not track.IsPlaying then
-        track:Play(fadeTime, weight)
-
-    elseif weight == 0 and track.IsPlaying then
-        track:Stop(fadeTime)
-    end
-end
 --#endregion
 
 --#region 애니메이션 상태 관리
@@ -89,14 +46,14 @@ local function AnimationsChange()
         --#region Idle 처리
         if lastMoveDir ~= nil then
             local walkEndTrack = loadedAnimations[lastMoveDir.."End"]
-            UpdateAnimationWeight(walkEndTrack, 1)
+            AnimationManager.UpdateAnimationWeight(walkEndTrack, 1, fadeTime)
             lastMoveDir = nil
             walkEndTrack.Stopped:Wait()
-            if currentMovementDirection <= movementThreshold then
-                UpdateAnimationWeight(loadedAnimations["Idle"], 1)
+            if currentMovementDirection.Magnitude <= movementThreshold then
+                AnimationManager.UpdateAnimationWeight(loadedAnimations["Idle"], 1, fadeTime)
             end
         else
-            UpdateAnimationWeight(loadedAnimations["Idle"], 1)
+            AnimationManager.UpdateAnimationWeight(loadedAnimations["Idle"], 1, fadeTime)
         end
         --#endregion
 
@@ -114,16 +71,16 @@ local function AnimationsChange()
     loadedAnimations["RightWalkEnd"]:Stop(fadeTime)
 
     if character:GetAttribute("IsSprinting") == true then
-        UpdateAnimationWeight(loadedAnimations["FrontWalk"], 0)
-        UpdateAnimationWeight(loadedAnimations["BackWalk"], 0)
-        UpdateAnimationWeight(loadedAnimations["LeftWalk"], 0)
-        UpdateAnimationWeight(loadedAnimations["RightWalk"], 0)
+        AnimationManager.UpdateAnimationWeight(loadedAnimations["FrontWalk"], 0,fadeTime)
+        AnimationManager.UpdateAnimationWeight(loadedAnimations["BackWalk"], 0, fadeTime)
+        AnimationManager.UpdateAnimationWeight(loadedAnimations["LeftWalk"], 0, fadeTime)
+        AnimationManager.UpdateAnimationWeight(loadedAnimations["RightWalk"], 0, fadeTime)
 
-        UpdateAnimationWeight(loadedAnimations["FrontRun"], 1)
+        AnimationManager.UpdateAnimationWeight(loadedAnimations["FrontRun"], 1, fadeTime)
         lastMoveDir = nil
         return
     end
-    UpdateAnimationWeight(loadedAnimations["FrontRun"], 0)
+    AnimationManager.UpdateAnimationWeight(loadedAnimations["FrontRun"], 0, fadeTime)
     --#endregion
 
     --#region 방향별 가중치 계산
@@ -147,10 +104,10 @@ local function AnimationsChange()
         lastMoveDir = "BackWalk"
     end
 
-    UpdateAnimationWeight(loadedAnimations["FrontWalk"], frontWalkWeight)
-    UpdateAnimationWeight(loadedAnimations["BackWalk"], backWalkWeight)
-    UpdateAnimationWeight(loadedAnimations["LeftWalk"], leftWalkWeight)
-    UpdateAnimationWeight(loadedAnimations["RightWalk"], rightWalkWeight)
+    AnimationManager.UpdateAnimationWeight(loadedAnimations["FrontWalk"], frontWalkWeight, fadeTime)
+    AnimationManager.UpdateAnimationWeight(loadedAnimations["BackWalk"], backWalkWeight, fadeTime)
+    AnimationManager.UpdateAnimationWeight(loadedAnimations["LeftWalk"], leftWalkWeight, fadeTime)
+    AnimationManager.UpdateAnimationWeight(loadedAnimations["RightWalk"], rightWalkWeight, fadeTime)
     --#endregion
 
     --#endregion

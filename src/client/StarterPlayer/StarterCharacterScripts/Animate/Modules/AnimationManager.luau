@@ -1,3 +1,5 @@
+-- 전달받은 애니메이션 제어
+
 local AnimationManager = {}
 
 -- Animation을 로드하여 이름을 Key로, AnimationTrack을 Value로 저장

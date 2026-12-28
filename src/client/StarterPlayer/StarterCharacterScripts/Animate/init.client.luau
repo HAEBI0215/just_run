@@ -1,3 +1,6 @@
+-- 현재 상태 판정
+
+local TouchInputService = game:GetService("TouchInputService")
 --#region 참조 및 변수
 local character = script.Parent
 local humanoid = character:WaitForChild("Humanoid")
@@ -6,6 +9,7 @@ local animator = humanoid:WaitForChild("Animator")
 local movementInputChangedEvent = script.Parent.PlayerMoveController.Events.MovementInputChanged
 
 local AnimationManager = require(script.Modules.AnimationManager)
+local GroundAnimation = require(script.Modules.GroundAnimation)
 
 local currentMovementDirection = Vector3.zero
 local lastMoveDir = nil
@@ -15,6 +19,14 @@ local fadeTime = 0.15
 local movementThreshold = 0.01
 -- 정지 상태를 판정하는 이동 방향 임계값
 --#endregion
+
+local function IsIdle()
+    if currentMovementDirection.Magnitude <= movementThreshold then
+        return true
+    else
+        return false
+    end
+end
 
 --#region 애니메이션 상태 관리
 local function AnimationsChange()
@@ -26,36 +38,7 @@ local function AnimationsChange()
     -- 수직을 제외한 이동 방향 크기 계산
 
     if magnitude <= movementThreshold then
-        for Name, track in pairs(loadedAnimations) do
-            if (Name == "FrontWalk" 
-                or Name == "BackWalk"
-                or Name == "LeftWalk"
-                or Name == "RightWalk"
-                or Name == "FrontRun")
-                and track.IsPlaying then
-                    track:Stop(fadeTime)
-            end
-        end
-        if loadedAnimations["FrontWalkEnd"].IsPlaying 
-        or loadedAnimations["BackWalkEnd"].IsPlaying 
-        or loadedAnimations["LeftWalkEnd"].IsPlaying 
-        or loadedAnimations["RightWalkEnd"].IsPlaying then
-            return
-        end
-
-        --#region Idle 처리
-        if lastMoveDir ~= nil then
-            local walkEndTrack = loadedAnimations[lastMoveDir.."End"]
-            AnimationManager.UpdateAnimationWeight(walkEndTrack, 1, fadeTime)
-            lastMoveDir = nil
-            walkEndTrack.Stopped:Wait()
-            if currentMovementDirection.Magnitude <= movementThreshold then
-                AnimationManager.UpdateAnimationWeight(loadedAnimations["Idle"], 1, fadeTime)
-            end
-        else
-            AnimationManager.UpdateAnimationWeight(loadedAnimations["Idle"], 1, fadeTime)
-        end
-        --#endregion
+        GroundAnimation.HandleIdle(loadedAnimations, fadeTime, IsIdle)
 
         return
     end

@@ -66,32 +66,7 @@ local function AnimationsChange()
     AnimationManager.UpdateAnimationWeight(loadedAnimations["FrontRun"], 0, fadeTime)
     --#endregion
 
-    --#region 방향별 가중치 계산
-    local totalWeight = math.abs(x) + math.abs(z)
-    local frontWalkWeight = math.max(-z, 0) / totalWeight
-    local backWalkWeight  = math.max(z, 0)  / totalWeight
-    local leftWalkWeight  = math.max(-x, 0) / totalWeight
-    local rightWalkWeight = math.max(x, 0)  / totalWeight
-
-    local maxWeight = math.max(frontWalkWeight, backWalkWeight, leftWalkWeight, rightWalkWeight)
-    --#endregion
-
-    --#region 걷기 애니메이션
-    if maxWeight == leftWalkWeight then
-        lastMoveDir = "LeftWalk"
-    elseif maxWeight == rightWalkWeight then
-        lastMoveDir = "RightWalk"
-    elseif maxWeight == frontWalkWeight then
-        lastMoveDir = "FrontWalk"
-    elseif maxWeight == backWalkWeight then
-        lastMoveDir = "BackWalk"
-    end
-
-    AnimationManager.UpdateAnimationWeight(loadedAnimations["FrontWalk"], frontWalkWeight, fadeTime)
-    AnimationManager.UpdateAnimationWeight(loadedAnimations["BackWalk"], backWalkWeight, fadeTime)
-    AnimationManager.UpdateAnimationWeight(loadedAnimations["LeftWalk"], leftWalkWeight, fadeTime)
-    AnimationManager.UpdateAnimationWeight(loadedAnimations["RightWalk"], rightWalkWeight, fadeTime)
-    --#endregion
+    GroundAnimation.HandleWalk(loadedAnimations, fadeTime, currentMovementDirection)
 
     --#endregion
 end

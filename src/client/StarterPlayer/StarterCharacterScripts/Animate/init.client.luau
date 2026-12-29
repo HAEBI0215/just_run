@@ -42,29 +42,12 @@ local function AnimationsChange()
 
         return
     end
-
-    --#region 움직임 애니메이션
-    if loadedAnimations["Idle"].IsPlaying then
-        loadedAnimations["Idle"]:Stop(fadeTime)
-    end
-    --#region 달리기 애니메이션
-    loadedAnimations["FrontWalkEnd"]:Stop(fadeTime)
-    loadedAnimations["BackWalkEnd"]:Stop(fadeTime)
-    loadedAnimations["LeftWalkEnd"]:Stop(fadeTime)
-    loadedAnimations["RightWalkEnd"]:Stop(fadeTime)
-
+    
     if character:GetAttribute("IsSprinting") == true then
-        AnimationManager.UpdateAnimationWeight(loadedAnimations["FrontWalk"], 0,fadeTime)
-        AnimationManager.UpdateAnimationWeight(loadedAnimations["BackWalk"], 0, fadeTime)
-        AnimationManager.UpdateAnimationWeight(loadedAnimations["LeftWalk"], 0, fadeTime)
-        AnimationManager.UpdateAnimationWeight(loadedAnimations["RightWalk"], 0, fadeTime)
-
-        AnimationManager.UpdateAnimationWeight(loadedAnimations["FrontRun"], 1, fadeTime)
-        lastMoveDir = nil
+        GroundAnimation.HandleRun(loadedAnimations, fadeTime)
+        
         return
     end
-    AnimationManager.UpdateAnimationWeight(loadedAnimations["FrontRun"], 0, fadeTime)
-    --#endregion
 
     GroundAnimation.HandleWalk(loadedAnimations, fadeTime, currentMovementDirection)
 

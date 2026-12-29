@@ -5,7 +5,7 @@ local AnimationManager = require(script.Parent.AnimationManager)
 
 local lastMoveDir = nil
 
---#region Idle
+--#region HandleIdle
 function GroundAnimation.HandleIdle(loadedAnimations, fadeTime, isIdle)
     for Name, track in pairs(loadedAnimations) do
         if (   Name == "FrontWalk" 
@@ -16,13 +16,6 @@ function GroundAnimation.HandleIdle(loadedAnimations, fadeTime, isIdle)
             and track.IsPlaying then
                 track:Stop(fadeTime)
         end
-    end
-
-    if loadedAnimations["FrontWalkEnd"].IsPlaying 
-    or loadedAnimations["BackWalkEnd"].IsPlaying 
-    or loadedAnimations["LeftWalkEnd"].IsPlaying 
-    or loadedAnimations["RightWalkEnd"].IsPlaying then
-        return
     end
 
     if lastMoveDir ~= nil then
@@ -42,7 +35,20 @@ function GroundAnimation.HandleIdle(loadedAnimations, fadeTime, isIdle)
 end
 --#endregion
 
+--#region HandleWalk
 function GroundAnimation.HandleWalk(loadedAnimations, fadeTime, currentMovementDirection)
+    for Name, track in pairs(loadedAnimations) do
+        if (   Name == "Idle" 
+            or Name == "FrontWalkEnd"
+            or Name == "BackWalkEnd"
+            or Name == "LeftWalkEnd"
+            or Name == "RightWalkEnd"
+            or Name == "FrontRun")
+            and track.IsPlaying then
+                track:Stop(fadeTime)
+        end
+    end
+    
     local x = currentMovementDirection.x
     local z = currentMovementDirection.z
 
@@ -77,5 +83,29 @@ function GroundAnimation.HandleWalk(loadedAnimations, fadeTime, currentMovementD
     AnimationManager.UpdateAnimationWeight(loadedAnimations["RightWalk"], rightWalkWeight, fadeTime)
     --#endregion
 end
+--#endregion
+
+--#region HandleRun
+function GroundAnimation.HandleRun(loadedAnimations, fadeTime)
+    for Name, track in pairs(loadedAnimations) do
+        if (   Name == "FrontWalk" 
+            or Name == "BackWalk"
+            or Name == "LeftWalk"
+            or Name == "RightWalk"
+            or Name == "FrontWalkEnd"
+            or Name == "BackWalkEnd"
+            or Name == "LeftWalkEnd"
+            or Name == "RightWalkEnd"
+            or Name == "Idle")
+            and track.IsPlaying then
+                track:Stop(fadeTime)
+        end
+    end
+
+    AnimationManager.UpdateAnimationWeight(loadedAnimations["FrontRun"], 1, fadeTime)
+    lastMoveDir = nil
+    --#endregion
+end
+--#endregion
 
 return GroundAnimation

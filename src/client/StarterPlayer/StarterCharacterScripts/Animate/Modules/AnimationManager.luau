@@ -12,7 +12,7 @@ function AnimationManager.LoadAnimations(animator, animationRoot)
             loadedAnimations[v.Name] = animator:LoadAnimation(v)
 
             if v.Name == "Jump" 
-            or v.Name == "Landing" 
+            or v.Name == "Land" 
             or v.Name == "FrontWalkEnd" 
             or v.Name == "BackWalkEnd" 
             or v.Name == "LeftWalkEnd" 

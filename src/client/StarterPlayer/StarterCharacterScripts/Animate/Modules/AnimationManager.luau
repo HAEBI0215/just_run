@@ -46,19 +46,4 @@ function AnimationManager.UpdateAnimationWeight(track, weight, fadeTime)
 end
 --#endregion
 
-function AnimationManager.UpdateWalkWeight(track, weight, fadeTime)
-    if weight > 0 and track.IsPlaying then
-        track:AdjustWeight(weight, fadeTime)
-
-    elseif weight > 0 and not track.IsPlaying then
-        track:Play(fadeTime, weight)
-
-    elseif weight <= 0 and track.IsPlaying then
-        track:AdjustWeight(weight, fadeTime)
-
-    elseif weight <= 0 and not track.IsPlaying then
-        track:Play(fadeTime, weight)
-    end
-end
-
 return AnimationManager

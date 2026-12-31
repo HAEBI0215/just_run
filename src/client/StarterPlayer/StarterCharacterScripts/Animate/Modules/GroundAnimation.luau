@@ -52,16 +52,29 @@ function GroundAnimation.HandleWalk(loadedAnimations, fadeTime, currentMovementD
     local x = currentMovementDirection.x
     local z = currentMovementDirection.z
 
-    if loadedAnimations["Idle"].IsPlaying then
-        loadedAnimations["Idle"]:Stop(fadeTime)
-    end
-
     --#region 방향별 가중치 계산
-    local totalWeight = math.abs(x) + math.abs(z)
-    local frontWalkWeight = math.max(-z, 0) / totalWeight
-    local backWalkWeight  = math.max(z, 0)  / totalWeight
-    local leftWalkWeight  = math.max(-x, 0) / totalWeight
-    local rightWalkWeight = math.max(x, 0)  / totalWeight
+    local frontWeight = 0.6
+    local backWeight = 0.6
+    local otherWeight = 0.4
+
+    local rawFront = math.max(-z, 0) * frontWeight
+    local rawBack  = math.max(z, 0)  * backWeight
+    local rawLeft  = math.max(-x, 0) * otherWeight
+    local rawRight = math.max(x, 0)  * otherWeight
+
+    local totalWeight = rawFront + rawBack + rawLeft + rawRight
+
+    local frontWalkWeight = 0
+    local backWalkWeight  = 0
+    local leftWalkWeight  = 0
+    local rightWalkWeight = 0
+
+    if totalWeight > 0 then
+        frontWalkWeight = rawFront / totalWeight
+        backWalkWeight  = rawBack  / totalWeight
+        leftWalkWeight  = rawLeft  / totalWeight
+        rightWalkWeight = rawRight / totalWeight
+    end
 
     local maxWeight = math.max(frontWalkWeight, backWalkWeight, leftWalkWeight, rightWalkWeight)
     --#endregion

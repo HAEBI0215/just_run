@@ -11,7 +11,7 @@ local movementInputChangedEvent = script.Events.MovementInputChanged
 
 local jumpPower = 40
 local walkSpeed = 13
-local sprintSpeed = 55
+local sprintSpeed = 80
 local doubleTapTime = 0.25
 local lastWInputTime = -math.huge
 character:SetAttribute("IsSprinting", false)

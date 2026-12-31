@@ -1,8 +1,8 @@
-local EncodingService = game:GetService("EncodingService")
-local runService = game:GetService("RunService")
 -- 현재 상태 판정
 
 --#region 참조 및 변수
+local runService = game:GetService("RunService")
+
 local character = script.Parent
 local humanoid = character:WaitForChild("Humanoid")
 local rootPart = character:WaitForChild("HumanoidRootPart")

@@ -1,3 +1,6 @@
+-- 입력 관리 및 중앙 제어
+
+--#region 변수 및 참조
 local userInputService = game:GetService("UserInputService")
 local runService = game:GetService("RunService")
 
@@ -6,28 +9,41 @@ local humanoid = character:WaitForChild("Humanoid")
 local rootPart = character:WaitForChild("HumanoidRootPart")
 local movementInputChangedEvent = script.Events.MovementInputChanged
 
-local jumpPower = 30
+local jumpPower = 40
 local walkSpeed = 13
-local sprintSpeed = 55
+local sprintSpeed = 80
 local doubleTapTime = 0.25
 local lastWInputTime = -math.huge
 character:SetAttribute("IsSprinting", false)
+character:SetAttribute("IsLandingLocked", false)
 
 local currentMovementInput = Vector3.zero
 
 humanoid.WalkSpeed = walkSpeed
 humanoid.JumpPower = jumpPower
 humanoid.UseJumpPower = true
+--#endregion
+
+local function UpdateMovementState()
+    if character:GetAttribute("IsLandingLocked") == true then
+        humanoid.WalkSpeed = 0
+        humanoid.JumpPower = 0
+    elseif character:GetAttribute("IsSprinting") == true then
+        humanoid.WalkSpeed = sprintSpeed
+        humanoid.JumpPower = 48
+    else
+        humanoid.WalkSpeed = 13
+        humanoid.JumpPower = 40
+    end
+end
+character:GetAttributeChangedSignal("IsLandingLocked"):Connect(UpdateMovementState)
+character:GetAttributeChangedSignal("IsSprinting"):Connect(UpdateMovementState)
 
 local function SetSprinting(enabled)
     if enabled == character:GetAttribute("IsSprinting") then return end
 
     character:SetAttribute("IsSprinting", enabled)
-    if enabled == true then
-        humanoid.WalkSpeed = sprintSpeed
-    else
-        humanoid.WalkSpeed = walkSpeed
-    end
+    UpdateMovementState()
 end
 
 local function InputBegan(input, gameProcessed)
